@@ -39,18 +39,28 @@ jobs:
             ayadhifi/pc-shop-frontend:latest
             ayadhifi/pc-shop-frontend:${{ github.sha }}
 
+      - name: Upload Compose file
+        uses: actions/upload-artifact@v4
+        with:
+          name: compose-config
+          path: docker-compose.yml
+          if-no-files-found: error
+
   deploy:
     name: Deploy on my PC
     needs: build-and-push
     runs-on: [self-hosted, linux, x64]
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
+      - name: Download Compose file
+        uses: actions/download-artifact@v4
+        with:
+          name: compose-config
+          path: deploy-config
 
       - name: Pull images and deploy
         env:
           IMAGE_TAG: ${{ github.sha }}
         run: |
-          docker compose -p pc-shop-mysql pull
-          docker compose -p pc-shop-mysql up -d --remove-orphans
+          docker compose -p pc-shop-mysql -f deploy-config/docker-compose.yml pull
+          docker compose -p pc-shop-mysql -f deploy-config/docker-compose.yml up -d --remove-orphans
