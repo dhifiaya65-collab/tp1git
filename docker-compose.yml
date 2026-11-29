@@ -19,7 +19,7 @@ services:
       retries: 20
 
   backend:
-    build: ./backend
+    image: ayadhifi/pc-shop-backend:${IMAGE_TAG:-latest}
     container_name: pc-shop-backend
     restart: unless-stopped
     environment:
@@ -36,7 +36,7 @@ services:
         condition: service_healthy
 
   frontend:
-    build: ./frontend
+    image: ayadhifi/pc-shop-frontend:${IMAGE_TAG:-latest}
     container_name: pc-shop-frontend
     restart: unless-stopped
     ports:
